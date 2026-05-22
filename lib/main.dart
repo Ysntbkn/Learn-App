@@ -5,6 +5,7 @@ import 'package:mini_kasif/core/services/audio_settings_service.dart';
 import 'package:mini_kasif/core/services/language_service.dart';
 import 'package:mini_kasif/core/theme/app_theme.dart';
 import 'package:mini_kasif/features/home/home_screen.dart';
+import 'package:mini_kasif/shared/widgets/landscape_stage.dart';
 import 'package:provider/provider.dart';
 
 Future<void> main() async {
@@ -71,9 +72,11 @@ class _MiniKasifAppState extends State<MiniKasifApp>
     final language = context.watch<LanguageService>();
 
     return MaterialApp(
-      title: 'Mini Kaşif',
+      title: 'Mini Kasif',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      builder: (context, child) =>
+          LandscapeStage(child: child ?? const SizedBox.shrink()),
       locale: language.locale,
       supportedLocales: LanguageService.supportedLocales,
       localizationsDelegates: const [

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mini_kasif/core/constants/app_text_styles.dart';
 import 'package:mini_kasif/core/services/audio_settings_service.dart';
 import 'package:mini_kasif/features/games/memory_game_screen.dart';
-import 'package:mini_kasif/shared/widgets/animated_background.dart';
-import 'package:mini_kasif/shared/widgets/back_button_widget.dart';
+import 'package:mini_kasif/shared/widgets/storybook_selection.dart';
 import 'package:provider/provider.dart';
 
 class MemoryModeScreen extends StatelessWidget {
@@ -19,146 +18,141 @@ class MemoryModeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final audio = context.read<AudioSettingsService>();
 
-    return Scaffold(
-      body: AnimatedBackground(
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isWide = constraints.maxWidth > 900;
-              final tileWidth = isWide ? 186.0 : 172.0;
-              final tileHeight = isWide ? 242.0 : 220.0;
+    return StorybookSelectionLayout(
+      title: 'Eşleştir',
+      titleOutlineColor: const Color(0xFFB05AE2),
+      onBackTap: () {
+        audio.playTap();
+        Navigator.of(context).pop();
+      },
+      contentMaxWidth: 760,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 560;
+          final boxHeight = (constraints.maxHeight * 0.72).clamp(170.0, 220.0);
+          final boxWidth = compact
+              ? (constraints.maxWidth * 0.28).clamp(132.0, 156.0)
+              : (constraints.maxWidth * 0.24).clamp(148.0, 176.0);
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 22),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1120),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            BackButtonWidget(
-                              onTap: () {
-                                audio.playTap();
-                                Navigator.of(context).pop();
-                              },
-                            ),
-                            Expanded(
-                              child: Text(
-                                'E\u015fle\u015ftir',
-                                textAlign: TextAlign.center,
-                                style: AppTextStyles.heroTitle.copyWith(
-                                  fontSize: isWide ? 32 : 28,
-                                  color: const Color(0xFFEAF6FF),
-                                  shadows: const [
-                                    Shadow(
-                                      color: Color(0xFFBE61F7),
-                                      blurRadius: 0,
-                                      offset: Offset(2, 2),
-                                    ),
-                                    Shadow(
-                                      color: Color(0x88BE61F7),
-                                      blurRadius: 10,
-                                      offset: Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 44),
-                          ],
+          return Center(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: compact ? 12 : 18,
+              runSpacing: 12,
+              children: _modes.map((mode) {
+                return SizedBox(
+                  width: boxWidth,
+                  height: boxHeight,
+                  child: _MemoryModeTile(
+                    mode: mode,
+                    onTap: () {
+                      audio.playTap();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => MemoryGameScreen(
+                            rows: mode.rows,
+                            columns: mode.columns,
+                          ),
                         ),
-                        SizedBox(height: isWide ? 84 : 48),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: isWide ? 42 : 18,
-                          runSpacing: 18,
-                          children: _modes.map((mode) {
-                            return _MemoryModeTile(
-                              mode: mode,
-                              width: tileWidth,
-                              height: tileHeight,
-                              onTap: () {
-                                audio.playTap();
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => MemoryGameScreen(
-                                      rows: mode.rows,
-                                      columns: mode.columns,
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
-                ),
-              );
-            },
-          ),
-        ),
+                );
+              }).toList(),
+            ),
+          );
+        },
       ),
     );
   }
 }
 
-class _MemoryModeTile extends StatelessWidget {
-  const _MemoryModeTile({
-    required this.mode,
-    required this.width,
-    required this.height,
-    required this.onTap,
-  });
+class _MemoryModeTile extends StatefulWidget {
+  const _MemoryModeTile({required this.mode, required this.onTap});
 
   final _MemoryMode mode;
-  final double width;
-  final double height;
   final VoidCallback onTap;
 
   @override
+  State<_MemoryModeTile> createState() => _MemoryModeTileState();
+}
+
+class _MemoryModeTileState extends State<_MemoryModeTile> {
+  double _scale = 1;
+
+  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFD8F0F6), Color(0xFFC7E7F1)],
-          ),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.65),
-            width: 2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF78B8CD).withValues(alpha: 0.28),
-              blurRadius: 18,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 34, 20, 22),
-          child: Column(
-            children: [
-              _ModePreview(columns: mode.columns),
-              const Spacer(),
-              Text(
-                mode.label,
-                style: AppTextStyles.body(
-                  size: 17,
-                  weight: FontWeight.w700,
-                  color: const Color(0xFF233A5B),
-                ),
+    return AnimatedScale(
+      scale: _scale,
+      duration: const Duration(milliseconds: 140),
+      curve: Curves.easeOutBack,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(30),
+          onTap: widget.onTap,
+          onTapDown: (_) => setState(() => _scale = 0.98),
+          onTapCancel: () => setState(() => _scale = 1),
+          onTapUp: (_) => setState(() => _scale = 1),
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFE5F8FC), Color(0xFFC9E9F7)],
               ),
-            ],
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.74),
+                width: 2.2,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x334B78A8),
+                  blurRadius: 20,
+                  offset: Offset(0, 12),
+                ),
+              ],
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  top: 12,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.30),
+                          Colors.white.withValues(alpha: 0.08),
+                        ],
+                      ),
+                    ),
+                    child: const SizedBox(height: 92),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
+                  child: Column(
+                    children: [
+                      _ModePreview(columns: widget.mode.columns),
+                      const Spacer(),
+                      Text(
+                        widget.mode.label,
+                        style: AppTextStyles.cardTitle.copyWith(
+                          fontSize: 20,
+                          color: const Color(0xFF263760),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -173,7 +167,7 @@ class _ModePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final squareSize = columns >= 6 ? 54.0 : 64.0;
+    final squareSize = columns >= 6 ? 54.0 : 62.0;
 
     return SizedBox(
       width: squareSize * 2 + 10,
@@ -187,7 +181,7 @@ class _ModePreview extends StatelessWidget {
             width: squareSize,
             height: squareSize,
             decoration: BoxDecoration(
-              color: isRed ? const Color(0xFFFA2020) : const Color(0xFFD3D3D3),
+              color: isRed ? const Color(0xFFF52020) : const Color(0xFFD8D8D8),
               borderRadius: BorderRadius.circular(4),
             ),
           );
