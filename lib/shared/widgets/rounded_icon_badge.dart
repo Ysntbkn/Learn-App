@@ -25,21 +25,29 @@ class RoundedIconBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: [
-            Colors.white.withValues(alpha: 0.96),
+            Colors.white.withValues(alpha: 0.98),
             (backgroundColor ?? const Color(0xFFEAF5FF)).withValues(
-              alpha: 0.92,
+              alpha: 0.86,
             ),
           ],
         ),
-        borderRadius: BorderRadius.circular(size * 0.34),
-        border: Border.all(color: AppColors.cardStroke, width: 1.4),
-        boxShadow: const [
+        borderRadius: BorderRadius.circular(size * 0.36),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.92),
+          width: 1.2,
+        ),
+        boxShadow: [
           BoxShadow(
+            color: Colors.white.withValues(alpha: 0.28),
+            blurRadius: 4,
+            offset: const Offset(0, -1),
+          ),
+          const BoxShadow(
             color: AppColors.shadow,
-            blurRadius: 18,
+            blurRadius: 16,
             offset: Offset(0, 8),
           ),
         ],

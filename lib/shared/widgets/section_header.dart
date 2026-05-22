@@ -51,29 +51,45 @@ class SectionHeader extends StatelessWidget {
                 ? CrossAxisAlignment.center
                 : CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                textAlign: centerTitle ? TextAlign.center : TextAlign.left,
-                style:
-                    titleStyle ??
-                    AppTextStyles.pageTitle.copyWith(
-                      color: Colors.white,
-                      shadows: const [
-                        Shadow(
-                          color: Color(0x55FFFFFF),
-                          blurRadius: 10,
-                          offset: Offset(0, 3),
-                        ),
-                        Shadow(
-                          color: Color(0x33547CAA),
-                          blurRadius: 18,
-                          offset: Offset(0, 8),
-                        ),
-                      ],
-                    ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.24),
+                      Colors.white.withValues(alpha: 0.10),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    width: 1.1,
+                  ),
+                ),
+                child: Text(
+                  title,
+                  textAlign: centerTitle ? TextAlign.center : TextAlign.left,
+                  style:
+                      titleStyle ??
+                      AppTextStyles.pageTitle.copyWith(
+                        color: const Color(0xFF203356),
+                        shadows: [
+                          Shadow(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                ),
               ),
               if (subtitle case final value?) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 10),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 640),
                   child: Text(
@@ -82,7 +98,7 @@ class SectionHeader extends StatelessWidget {
                     style:
                         subtitleStyle ??
                         AppTextStyles.screenSubtitle.copyWith(
-                          color: AppColors.ink.withValues(alpha: 0.84),
+                          color: AppColors.ink.withValues(alpha: 0.72),
                         ),
                   ),
                 ),
