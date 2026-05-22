@@ -6,12 +6,18 @@ class CategoryGrid extends StatelessWidget {
   const CategoryGrid({
     super.key,
     required this.children,
-    this.minTileWidth = 190,
-    this.childAspectRatio = 1.15,
+    this.minTileWidth = 200,
+    this.minCrossAxisCount = 2,
+    this.maxCrossAxisCount = 5,
+    this.spacing = 18,
+    this.childAspectRatio = 1.0,
   });
 
   final List<Widget> children;
   final double minTileWidth;
+  final int minCrossAxisCount;
+  final int maxCrossAxisCount;
+  final double spacing;
   final double childAspectRatio;
 
   @override
@@ -19,17 +25,20 @@ class CategoryGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final idealCount = math.max(
-          2,
+          minCrossAxisCount,
           (constraints.maxWidth / minTileWidth).floor(),
         );
-        final count = math.min(children.length, idealCount);
+        final count = math.min(
+          children.length,
+          math.min(maxCrossAxisCount, idealCount),
+        );
 
         return GridView.count(
           crossAxisCount: count,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 16,
+          mainAxisSpacing: spacing,
+          crossAxisSpacing: spacing,
           childAspectRatio: childAspectRatio,
           children: children,
         );

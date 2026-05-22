@@ -18,8 +18,8 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations(const [
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
-    DeviceOrientation.portraitUp,
   ]);
+  await _enableGameFullscreen();
 
   runApp(
     MultiProvider(
@@ -34,15 +34,44 @@ Future<void> main() async {
   );
 }
 
-class MiniKasifApp extends StatelessWidget {
+Future<void> _enableGameFullscreen() async {
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+}
+
+class MiniKasifApp extends StatefulWidget {
   const MiniKasifApp({super.key});
+
+  @override
+  State<MiniKasifApp> createState() => _MiniKasifAppState();
+}
+
+class _MiniKasifAppState extends State<MiniKasifApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _enableGameFullscreen();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final language = context.watch<LanguageService>();
 
     return MaterialApp(
-      title: 'MiniKâşif',
+      title: 'Mini Kaşif',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       locale: language.locale,

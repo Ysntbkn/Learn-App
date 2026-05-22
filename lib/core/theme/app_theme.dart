@@ -16,6 +16,7 @@ class AppTheme {
         surface: AppColors.cardSurface,
       ),
       scaffoldBackgroundColor: Colors.transparent,
+      splashFactory: InkSparkle.splashFactory,
       textTheme: baseTextTheme.apply(
         bodyColor: AppColors.ink,
         displayColor: AppColors.ink,
@@ -48,8 +49,15 @@ class AppTheme {
             borderRadius: BorderRadius.circular(22),
           ),
           textStyle: GoogleFonts.fredoka(
-            fontSize: 18,
+            fontSize: 16,
             fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(
+            GoogleFonts.fredoka(fontSize: 14, fontWeight: FontWeight.w700),
           ),
         ),
       ),

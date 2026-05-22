@@ -9,15 +9,35 @@ class SettingsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.9),
+      color: Colors.transparent,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: const SizedBox(
-          width: 54,
-          height: 54,
-          child: Icon(Icons.settings_rounded, color: AppColors.ink, size: 28),
+        child: Ink(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFFFFF), Color(0xFFF0F8FF)],
+            ),
+            border: Border.all(color: Colors.white, width: 2.2),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.shadow,
+                blurRadius: 14,
+                offset: Offset(0, 8),
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.settings_rounded,
+            color: AppColors.ink,
+            size: 26,
+          ),
         ),
       ),
     );

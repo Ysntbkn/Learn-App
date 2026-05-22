@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:mini_kasif/core/constants/app_colors.dart';
 
 class AnimatedBackground extends StatefulWidget {
   const AnimatedBackground({super.key, required this.child});
@@ -35,50 +36,69 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        final drift = math.sin(_controller.value * math.pi * 2) * 18;
+        final cloudDrift = math.sin(_controller.value * math.pi * 2) * 12;
+        final hillDrift = math.sin(_controller.value * math.pi * 2) * 6;
 
         return DecoratedBox(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF8FD9FF), Color(0xFFD5F2FF), Color(0xFFF8FBFF)],
+              colors: [
+                AppColors.skyTop,
+                AppColors.skyMiddle,
+                AppColors.skyBottom,
+              ],
             ),
           ),
           child: Stack(
             children: [
               Positioned(
-                top: 32 + drift,
-                left: -30,
-                child: const _Cloud(width: 140, height: 56),
+                top: 36 + cloudDrift,
+                left: 72,
+                child: const _Cloud(width: 190, height: 72),
               ),
               Positioned(
-                top: 90 - drift / 2,
-                right: 16,
-                child: const _Cloud(width: 180, height: 66),
+                top: 76 - cloudDrift * 0.6,
+                right: 68,
+                child: const _Cloud(width: 220, height: 82),
               ),
               Positioned(
-                top: 120,
-                left: 40,
-                child: _Bubble(
-                  size: 24,
-                  color: Colors.white.withValues(alpha: 0.42),
+                top: 132 - cloudDrift * 0.4,
+                left: 340,
+                child: const _Cloud(width: 128, height: 50),
+              ),
+              Positioned(
+                top: 56,
+                left: 90,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.30),
+                      width: 5,
+                    ),
+                  ),
+                  child: const SizedBox(width: 180, height: 180),
                 ),
               ),
               Positioned(
-                top: 220 + drift / 3,
-                right: 88,
+                top: 154 + cloudDrift * 0.25,
+                right: 220,
                 child: _Bubble(
-                  size: 14,
-                  color: Colors.white.withValues(alpha: 0.32),
+                  size: 18,
+                  color: Colors.white.withValues(alpha: 0.20),
                 ),
               ),
               Positioned(
                 bottom: 0,
                 left: 0,
                 right: 0,
-                height: 180,
-                child: CustomPaint(painter: _HillPainter()),
+                height: 240,
+                child: Transform.translate(
+                  offset: Offset(hillDrift, 0),
+                  child: CustomPaint(painter: _HillPainter()),
+                ),
               ),
               Positioned.fill(child: widget.child),
             ],
@@ -101,13 +121,13 @@ class _Cloud extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.65),
+        color: AppColors.cloud,
         borderRadius: BorderRadius.circular(height),
         boxShadow: [
           BoxShadow(
-            color: Colors.white.withValues(alpha: 0.15),
-            blurRadius: 18,
-            spreadRadius: 4,
+            color: Colors.white.withValues(alpha: 0.24),
+            blurRadius: 26,
+            spreadRadius: 3,
           ),
         ],
       ),
@@ -134,47 +154,97 @@ class _Bubble extends StatelessWidget {
 class _HillPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final backHill = Paint()..color = const Color(0xFFC5F0BE);
-    final frontHill = Paint()..color = const Color(0xFF8EDB92);
+    final backHill = Paint()..color = AppColors.groundBack;
+    final midHill = Paint()..color = const Color(0xFFC9F0A4);
+    final frontHill = Paint()..color = AppColors.groundFront;
+    final pathPaint = Paint()..color = const Color(0xFFFFF2CF);
 
     final backPath = Path()
-      ..moveTo(0, size.height * 0.55)
+      ..moveTo(0, size.height * 0.62)
       ..quadraticBezierTo(
         size.width * 0.18,
-        size.height * 0.15,
+        size.height * 0.18,
         size.width * 0.42,
-        size.height * 0.42,
+        size.height * 0.54,
       )
       ..quadraticBezierTo(
-        size.width * 0.68,
-        size.height * 0.65,
+        size.width * 0.74,
+        size.height * 0.78,
         size.width,
-        size.height * 0.28,
+        size.height * 0.38,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+
+    final midPath = Path()
+      ..moveTo(0, size.height * 0.78)
+      ..quadraticBezierTo(
+        size.width * 0.25,
+        size.height * 0.52,
+        size.width * 0.5,
+        size.height * 0.76,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.78,
+        size.height,
+        size.width,
+        size.height * 0.64,
       )
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
 
     final frontPath = Path()
-      ..moveTo(0, size.height * 0.72)
+      ..moveTo(0, size.height * 0.88)
       ..quadraticBezierTo(
-        size.width * 0.25,
-        size.height * 0.38,
-        size.width * 0.52,
-        size.height * 0.7,
+        size.width * 0.22,
+        size.height * 0.64,
+        size.width * 0.48,
+        size.height * 0.86,
       )
       ..quadraticBezierTo(
-        size.width * 0.82,
+        size.width * 0.78,
         size.height,
         size.width,
-        size.height * 0.52,
+        size.height * 0.78,
       )
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
 
+    final path = Path()
+      ..moveTo(size.width * 0.44, size.height)
+      ..quadraticBezierTo(
+        size.width * 0.46,
+        size.height * 0.84,
+        size.width * 0.51,
+        size.height * 0.73,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.55,
+        size.height * 0.64,
+        size.width * 0.57,
+        size.height * 0.44,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.53,
+        size.height * 0.64,
+        size.width * 0.49,
+        size.height * 0.72,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.45,
+        size.height * 0.84,
+        size.width * 0.47,
+        size.height,
+      )
+      ..close();
+
     canvas.drawPath(backPath, backHill);
+    canvas.drawPath(midPath, midHill);
     canvas.drawPath(frontPath, frontHill);
+    canvas.drawPath(path, pathPaint);
   }
 
   @override

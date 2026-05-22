@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:mini_kasif/core/constants/app_colors.dart';
-import 'package:mini_kasif/core/constants/app_sizes.dart';
-import 'package:mini_kasif/core/constants/app_text_styles.dart';
 import 'package:mini_kasif/core/services/audio_settings_service.dart';
 import 'package:mini_kasif/features/classes/class_detail_screen.dart';
-import 'package:mini_kasif/shared/widgets/animated_background.dart';
-import 'package:mini_kasif/shared/widgets/playful_menu_tile.dart';
-import 'package:mini_kasif/shared/widgets/top_bar.dart';
+import 'package:mini_kasif/shared/widgets/category_grid.dart';
+import 'package:mini_kasif/shared/widgets/menu_card.dart';
+import 'package:mini_kasif/shared/widgets/mini_kasif_scaffold.dart';
+import 'package:mini_kasif/shared/widgets/rounded_icon_badge.dart';
 import 'package:provider/provider.dart';
 
 class ClassesScreen extends StatelessWidget {
@@ -14,45 +13,67 @@ class ClassesScreen extends StatelessWidget {
 
   static final List<_ClassTopic> _classes = [
     _ClassTopic(
-      'Matematik',
-      Icons.calculate_rounded,
-      AppColors.classMath,
-      ['Toplama', 'Çıkarma', 'Sayı Eşleştirme', 'Büyük/Küçük Karşılaştırma'],
-      'Sayıları oyunla keşfet.',
+      title: 'Matematik',
+      description: 'Sayılar, toplama ve karşılaştırma etkinlikleri.',
+      icon: Icons.calculate_rounded,
+      colors: AppColors.classMath,
+      activities: ['Toplama', 'Çıkarma', 'Sayı Eşleştirme', 'Büyük/Küçük'],
+      detailDescription: 'Sayıları oyunla keşfet.',
     ),
     _ClassTopic(
-      'Türkçe',
-      Icons.menu_book_rounded,
-      AppColors.classTurkish,
-      ['Harfleri Tanı', 'Harf Çiz', 'Eksik Harfi Bul', 'Kelime Eşleştir'],
-      'Harfleri sevdiren mini alıştırmalar.',
+      title: 'Türkçe',
+      description: 'Harfleri tanı, çiz ve kelimelere hazırlan.',
+      icon: Icons.menu_book_rounded,
+      colors: AppColors.classTurkish,
+      activities: [
+        'Harfleri Tanı',
+        'Harf Çiz',
+        'Eksik Harfi Bul',
+        'Kelime Eşleştir',
+      ],
+      detailDescription: 'Harfleri sevdiren mini alıştırmalar.',
     ),
     _ClassTopic(
-      'İngilizce',
-      Icons.language_rounded,
-      AppColors.classEnglish,
-      ['Renkler', 'Hayvanlar', 'Meyveler', 'Selamlaşma'],
-      'İlk İngilizce kelimelerle tanış.',
+      title: 'İngilizce',
+      description: 'İlk kelimeler, renkler ve günlük konuşmalar.',
+      icon: Icons.translate_rounded,
+      colors: AppColors.classEnglish,
+      activities: ['Renkler', 'Hayvanlar', 'Meyveler', 'Selamlaşma'],
+      detailDescription: 'İlk İngilizce kelimelerle tanış.',
     ),
     _ClassTopic(
-      'Fen Bilimleri',
-      Icons.science_rounded,
-      AppColors.classScience,
-      ['Bitkiler', 'Hava Durumu', 'Canlılar', 'Duyu Organları'],
-      'Doğayı ve bilimi merakla gözlemle.',
+      title: 'Fen Bilimleri',
+      description: 'Doğa, hava durumu ve canlılar hakkında keşifler.',
+      icon: Icons.science_rounded,
+      colors: AppColors.classScience,
+      activities: ['Bitkiler', 'Hava Durumu', 'Canlılar', 'Duyu Organları'],
+      detailDescription: 'Doğayı ve bilimi merakla gözlemle.',
     ),
-    _ClassTopic('Sanat', Icons.brush_rounded, AppColors.classArt, [
-      'Renk Karışımları',
-      'Kolaj',
-      'Çizgi Çalışması',
-      'Serbest Boyama',
-    ], 'Hayal gücünü renklendir.'),
     _ClassTopic(
-      'Müzik',
-      Icons.piano_rounded,
-      AppColors.classMusic,
-      ['Ritim Tut', 'Enstrümanlar', 'Sesleri Dinle', 'Şarkıya Eşlik Et'],
-      'Müzik ile hareket ve neşe bir arada.',
+      title: 'Sanat',
+      description: 'Renkler, çizgiler ve özgür üretim etkinlikleri.',
+      icon: Icons.palette_rounded,
+      colors: AppColors.classArt,
+      activities: [
+        'Renk Karışımları',
+        'Kolaj',
+        'Çizgi Çalışması',
+        'Serbest Boyama',
+      ],
+      detailDescription: 'Hayal gücünü renklendir.',
+    ),
+    _ClassTopic(
+      title: 'Müzik',
+      description: 'Ritim tut, sesleri dinle ve enstrümanları tanı.',
+      icon: Icons.music_note_rounded,
+      colors: AppColors.classMusic,
+      activities: [
+        'Ritim Tut',
+        'Enstrümanlar',
+        'Sesleri Dinle',
+        'Şarkıya Eşlik Et',
+      ],
+      detailDescription: 'Müzik ile hareket ve neşe bir arada.',
     ),
   ];
 
@@ -60,133 +81,59 @@ class ClassesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final audio = context.read<AudioSettingsService>();
 
-    return Scaffold(
-      body: AnimatedBackground(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSizes.screenPadding),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isLandscape =
-                    constraints.maxWidth > constraints.maxHeight;
-
-                return Column(
-                  children: [
-                    TopBar(
-                      title: 'Sınıflar',
-                      subtitle: null,
-                      showBack: true,
-                      centerTitle: true,
-                      titleStyle: AppTextStyles.heroTitle.copyWith(
-                        fontSize: isLandscape ? 30 : 26,
-                        color: const Color(0xFF54C86A),
-                      ),
-                      onBackTap: () {
-                        audio.playTap();
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                    const SizedBox(height: 18),
-                    Expanded(
-                      child: isLandscape
-                          ? ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              itemCount: _classes.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 16),
-                              itemBuilder: (context, index) {
-                                final item = _classes[index];
-
-                                return PlayfulMenuTile(
-                                  title: item.title,
-                                  colors: item.colors,
-                                  width: 118,
-                                  height: 164,
-                                  iconBoxSize: 52,
-                                  icon: item.icon,
-                                  titleStyle: AppTextStyles.body(
-                                    size: 11.5,
-                                    weight: FontWeight.w700,
-                                  ),
-                                  onTap: () {
-                                    audio.playTap();
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => ClassDetailScreen(
-                                          title: item.title,
-                                          icon: item.icon,
-                                          colors: item.colors,
-                                          description: item.description,
-                                          activities: item.activities,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            )
-                          : GridView.builder(
-                              itemCount: _classes.length,
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    mainAxisSpacing: 16,
-                                    crossAxisSpacing: 16,
-                                    childAspectRatio: 0.85,
-                                  ),
-                              itemBuilder: (context, index) {
-                                final item = _classes[index];
-
-                                return PlayfulMenuTile(
-                                  title: item.title,
-                                  colors: item.colors,
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                  icon: item.icon,
-                                  onTap: () {
-                                    audio.playTap();
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => ClassDetailScreen(
-                                          title: item.title,
-                                          icon: item.icon,
-                                          colors: item.colors,
-                                          description: item.description,
-                                          activities: item.activities,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
+    return MiniKasifScaffold(
+      title: 'Sınıflar',
+      subtitle: 'Ders alanlarından birini seç ve etkinliklere göz at.',
+      showBack: true,
+      onBackTap: () {
+        audio.playTap();
+        Navigator.of(context).pop();
+      },
+      child: CategoryGrid(
+        minTileWidth: 210,
+        maxCrossAxisCount: 4,
+        childAspectRatio: 1.04,
+        children: _classes.map((item) {
+          return MenuCard(
+            title: item.title,
+            subtitle: item.description,
+            colors: item.colors,
+            iconChild: RoundedIconBadge(icon: item.icon),
+            onTap: () {
+              audio.playTap();
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ClassDetailScreen(
+                    title: item.title,
+                    icon: item.icon,
+                    colors: item.colors,
+                    description: item.detailDescription,
+                    activities: item.activities,
+                  ),
+                ),
+              );
+            },
+          );
+        }).toList(),
       ),
     );
   }
 }
 
 class _ClassTopic {
-  const _ClassTopic(
-    this.title,
-    this.icon,
-    this.colors,
-    this.activities,
-    this.description,
-  );
+  const _ClassTopic({
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.colors,
+    required this.activities,
+    required this.detailDescription,
+  });
 
   final String title;
+  final String description;
   final IconData icon;
   final List<Color> colors;
   final List<String> activities;
-  final String description;
+  final String detailDescription;
 }
