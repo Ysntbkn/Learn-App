@@ -1,0 +1,41 @@
+name: mini_kasif
+description: "Mini Kasif, cocuklar icin egitici ve oyunlastirilmis bir kesif uygulamasidir."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  audioplayers: ^6.7.0
+  cupertino_icons: ^1.0.8
+  flutter_svg: ^2.2.0
+  google_fonts: ^6.3.2
+  provider: ^6.1.5
+  shared_preferences: ^2.5.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/anaysafa/
+    - "assets/ke\u015ffet/"
+    - assets/oyunlar/
+    - "assets/\u00f6gren/"
+    - assets/music/
+    - assets/music/instruments/
+    - assets/music/instruments/drum/
+    - assets/sfx/
+    - assets/sfx/notes/
+    - assets/lock.png
