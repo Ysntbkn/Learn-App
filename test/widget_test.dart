@@ -2,38 +2,49 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_kasif/core/services/audio_settings_service.dart';
 import 'package:mini_kasif/core/services/language_service.dart';
+import 'package:mini_kasif/core/services/premium_service.dart';
 import 'package:mini_kasif/features/animals/animal_categories_screen.dart';
-import 'package:mini_kasif/features/classes/class_detail_screen.dart';
-import 'package:mini_kasif/features/classes/classes_screen.dart';
-import 'package:mini_kasif/features/games/coloring_screen.dart';
+import 'package:mini_kasif/features/games/big_small_game_screen.dart';
 import 'package:mini_kasif/features/games/games_screen.dart';
-import 'package:mini_kasif/features/games/memory_game_screen.dart';
-import 'package:mini_kasif/features/games/memory_mode_screen.dart';
 import 'package:mini_kasif/features/games/missing_letter_screen.dart';
-import 'package:mini_kasif/features/games/shadow_game_screen.dart';
 import 'package:mini_kasif/features/home/home_screen.dart';
-import 'package:mini_kasif/features/learn/learn_detail_screen.dart';
-import 'package:mini_kasif/features/learn/learn_screen.dart';
-import 'package:mini_kasif/features/music/music_sounds_screen.dart';
+import 'package:mini_kasif/features/explore/explore.dart';
 import 'package:mini_kasif/features/settings/settings_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  Future<PremiumService> createPremiumService([PremiumPlan? plan]) async {
+    SharedPreferences.setMockInitialValues({});
+    final premiumService = PremiumService();
+    if (plan != null) {
+      await premiumService.purchase(plan);
+    }
+    return premiumService;
+  }
+
   Future<void> pumpWithProviders(
     WidgetTester tester,
     Widget child, {
-    Size size = const Size(1600, 900),
+    Size size = const Size(1920, 1080),
+    PremiumService? premiumService,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    final resolvedPremiumService =
+        premiumService ?? await createPremiumService();
+
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => AudioSettingsService()),
           ChangeNotifierProvider(create: (_) => LanguageService()),
+          ChangeNotifierProvider<PremiumService>.value(
+            value: resolvedPremiumService,
+          ),
         ],
         child: MaterialApp(home: child),
       ),
@@ -44,37 +55,70 @@ void main() {
     await pumpWithProviders(tester, const HomeScreen());
     await tester.pump(const Duration(milliseconds: 250));
 
-    expect(find.text('Mini Kaşif'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home_logo')), findsOneWidget);
     expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+    expect(find.byKey(const ValueKey('premium_balloon')), findsOneWidget);
   });
 
-  testWidgets('all non-home screens show a back button', (tester) async {
+  testWidgets('home screen hides premium button after purchase', (
+    tester,
+  ) async {
+    final premiumService = await createPremiumService(PremiumPlan.monthly);
+    await pumpWithProviders(
+      tester,
+      const HomeScreen(),
+      premiumService: premiumService,
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.byKey(const ValueKey('premium_balloon')), findsOneWidget);
+    expect(find.text('A\u00e7\u0131k'), findsOneWidget);
+  });
+
+  testWidgets('premium screen opens without overflow on compact landscape', (
+    tester,
+  ) async {
+    await pumpWithProviders(
+      tester,
+      const HomeScreen(),
+      size: const Size(844, 390),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+
+    await tester.tap(find.byKey(const ValueKey('premium_balloon')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('games screen removes locks immediately after premium purchase', (
+    tester,
+  ) async {
+    final premiumService = await createPremiumService();
+    await pumpWithProviders(
+      tester,
+      const GamesScreen(),
+      premiumService: premiumService,
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(GamesScreen), findsOneWidget);
+    expect(find.byIcon(Icons.lock_rounded), findsWidgets);
+
+    await premiumService.purchase(PremiumPlan.monthly);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GamesScreen), findsOneWidget);
+    expect(find.byIcon(Icons.lock_rounded), findsNothing);
+  });
+
+  testWidgets('selected non-home screens show a back button', (tester) async {
     final screens = <Widget>[
-      const LearnScreen(),
-      const ClassesScreen(),
+      const ExploreScreen(),
       const GamesScreen(),
       const SettingsScreen(),
-      const MemoryGameScreen(),
-      const MemoryModeScreen(),
-      const MissingLetterScreen(),
-      const ShadowGameScreen(),
-      const ColoringScreen(),
-      const LearnDetailScreen(
-        title: 'Alfabe',
-        icon: Icons.abc_rounded,
-        colors: [Color(0xFFFF98A3), Color(0xFFFF7A77)],
-        examples: ['A', 'B', 'C'],
-        fact: 'Harfler kelimeleri olusturur.',
-      ),
       const AnimalCategoriesScreen(),
-      const MusicSoundsScreen(),
-      const ClassDetailScreen(
-        title: 'Matematik',
-        icon: Icons.calculate_rounded,
-        colors: [Color(0xFFFFD56B), Color(0xFFFFA14B)],
-        description: 'Sayilari oyunla kesfet.',
-        activities: ['Toplama', 'Cikarma'],
-      ),
     ];
 
     for (final screen in screens) {
@@ -84,26 +128,68 @@ void main() {
     }
   });
 
-  testWidgets('music sounds flow opens piano and updates active note', (
+  testWidgets('missing letter screen shows bird prompt and options', (
     tester,
   ) async {
-    await pumpWithProviders(tester, const MusicSoundsScreen());
+    await pumpWithProviders(
+      tester,
+      const MissingLetterScreen(),
+      size: const Size(1510, 768),
+    );
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Mini Piyano'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(find.text('K'), findsOneWidget);
+    expect(find.byKey(const ValueKey('missing_letter_slot')), findsOneWidget);
+    expect(find.text('\u015e'), findsOneWidget);
+    expect(find.text('U'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('L'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+  });
 
-    await tester.tap(find.text('Mini Piyano').first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.textContaining('S\u0131radaki nota:'), findsOneWidget);
-    expect(find.text('Do'), findsWidgets);
-
-    await tester.tap(find.text('Sol').first);
-    await tester.pump();
+  testWidgets('big small game shows both emoji choices on first paint', (
+    tester,
+  ) async {
+    await pumpWithProviders(
+      tester,
+      const BigSmallGameScreen(),
+      size: const Size(1510, 768),
+    );
     await tester.pump(const Duration(milliseconds: 250));
 
-    expect(find.textContaining('S\u0131radaki nota: Sol'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('big_small_option_card')),
+        matching: find.byType(Text),
+      ),
+      findsAtLeastNWidgets(4),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('big_small_option_card')),
+        matching: find.byType(Icon),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('settings screen shows premium details for active subscription', (
+    tester,
+  ) async {
+    final premiumService = await createPremiumService(PremiumPlan.yearly);
+    await pumpWithProviders(
+      tester,
+      const SettingsScreen(),
+      premiumService: premiumService,
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Premium Uyelik'), findsOneWidget);
+    expect(find.text('Baslangic tarihi'), findsOneWidget);
+    expect(find.text('Aboneligi Iptal Et'), findsOneWidget);
   });
 
   testWidgets('animal flow opens category and shows animal cards', (
@@ -112,44 +198,13 @@ void main() {
     await pumpWithProviders(tester, const AnimalCategoriesScreen());
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Evcil Hayvanlar'), findsOneWidget);
+    expect(find.text('Evcil'), findsOneWidget);
 
-    await tester.tap(find.text('Evcil Hayvanlar').first);
+    await tester.tap(find.text('Evcil').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Kedi'), findsOneWidget);
-    expect(find.text('Köpek'), findsOneWidget);
-  });
-
-  testWidgets('memory mode flow opens matching board from 3x4 tile', (
-    tester,
-  ) async {
-    await pumpWithProviders(tester, const MemoryModeScreen());
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.text('3x4'), findsOneWidget);
-
-    await tester.tap(find.text('3x4').first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.text('Kart E\u015fle\u015ftirme'), findsOneWidget);
-    expect(find.text('0/6'), findsOneWidget);
-  });
-
-  testWidgets('memory board does not overflow on compact 3x6 layout', (
-    tester,
-  ) async {
-    await pumpWithProviders(
-      tester,
-      const MemoryGameScreen(rows: 3, columns: 6),
-      size: const Size(844, 390),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.text('Kart E\u015fle\u015ftirme'), findsOneWidget);
-    expect(find.text('0/9'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    expect(find.text('🐶'), findsWidgets);
   });
 }

@@ -1,12 +1,12 @@
 {
-    "name": "mini_kasif",
-    "short_name": "mini_kasif",
+    "name": "Mini Kasif",
+    "short_name": "Mini Kasif",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "description": "Mini Kasif, cocuklar icin egitici ve oyunlastirilmis bir kesif uygulamasidir.",
+    "orientation": "landscape",
     "prefer_related_applications": false,
     "icons": [
         {

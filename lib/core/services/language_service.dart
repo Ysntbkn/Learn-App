@@ -1,37 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum AppLanguage {
-  turkish('Türkçe', Locale('tr')),
-  english('İngilizce', Locale('en'));
-
-  const AppLanguage(this.label, this.locale);
-
-  final String label;
-  final Locale locale;
-}
-
 class LanguageService extends ChangeNotifier {
-  static const _languageKey = 'selected_language';
-
   static const supportedLocales = [Locale('tr'), Locale('en')];
+  static const _languageCodeKey = 'language_code';
 
-  AppLanguage _currentLanguage = AppLanguage.turkish;
+  Locale _locale = const Locale('tr');
 
-  AppLanguage get currentLanguage => _currentLanguage;
-  Locale get locale => _currentLanguage.locale;
+  Locale get locale => _locale;
+  String get currentLanguageLabel =>
+      _locale.languageCode == 'en' ? 'English' : 'Turkce';
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    final code = prefs.getString(_languageKey) ?? 'tr';
-    _currentLanguage = code == 'en' ? AppLanguage.english : AppLanguage.turkish;
+    final languageCode = prefs.getString(_languageCodeKey);
+    if (languageCode == 'en') {
+      _locale = const Locale('en');
+    } else {
+      _locale = const Locale('tr');
+    }
     notifyListeners();
   }
 
-  Future<void> setLanguage(AppLanguage language) async {
-    _currentLanguage = language;
+  Future<void> setLocale(Locale locale) async {
+    if (!supportedLocales.any(
+      (supportedLocale) => supportedLocale.languageCode == locale.languageCode,
+    )) {
+      return;
+    }
+
+    if (_locale.languageCode == locale.languageCode) {
+      return;
+    }
+
+    _locale = Locale(locale.languageCode);
     notifyListeners();
+
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_languageKey, language.locale.languageCode);
+    await prefs.setString(_languageCodeKey, _locale.languageCode);
   }
 }

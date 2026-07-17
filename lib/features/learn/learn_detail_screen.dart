@@ -3,8 +3,8 @@ import 'package:mini_kasif/core/constants/app_colors.dart';
 import 'package:mini_kasif/core/constants/app_sizes.dart';
 import 'package:mini_kasif/core/constants/app_text_styles.dart';
 import 'package:mini_kasif/core/services/audio_settings_service.dart';
-import 'package:mini_kasif/shared/widgets/mini_kasif_scaffold.dart';
 import 'package:mini_kasif/shared/widgets/cute_card.dart';
+import 'package:mini_kasif/shared/widgets/mini_kasif_scaffold.dart';
 import 'package:mini_kasif/shared/widgets/rounded_icon_badge.dart';
 import 'package:provider/provider.dart';
 
@@ -30,17 +30,17 @@ class LearnDetailScreen extends StatelessWidget {
 
     return MiniKasifScaffold(
       title: title,
-      subtitle: 'Sevimli örneklerle mini keşif zamanı.',
+      subtitle: 'Sevimli orneklerle mini kesif zamani.',
       showBack: true,
       onBackTap: () {
-        audio.playTap();
+        audio.playBack();
         Navigator.of(context).pop();
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CuteCard(
-            title: '$title dünyasına hoş geldin!',
+            title: '$title dunyasina hos geldin!',
             subtitle: fact,
             gradientColors: colors,
             leading: RoundedIconBadge(icon: icon, size: 76, iconSize: 34),
@@ -48,11 +48,11 @@ class LearnDetailScreen extends StatelessWidget {
             footer: FilledButton.icon(
               onPressed: () => audio.playTap(),
               icon: const Icon(Icons.volume_up_rounded),
-              label: const Text('Örnekleri Dinle'),
+              label: const Text('Ornekleri Dinle'),
             ),
           ),
           const SizedBox(height: AppSizes.sectionGap),
-          Text('Örnek Kartlar', style: AppTextStyles.sectionTitle),
+          Text('Ornek Kartlar', style: AppTextStyles.sectionTitle),
           const SizedBox(height: 12),
           Wrap(
             spacing: 12,
@@ -89,7 +89,7 @@ class LearnDetailScreen extends StatelessWidget {
               Expanded(
                 child: CuteCard(
                   title: 'Tekrar Et',
-                  subtitle: 'Örneği yüksek sesle söyle.',
+                  subtitle: 'Ornegi yuksek sesle soyle.',
                   gradientColors: const [Color(0xFFFFFFFF), Color(0xFFF4FAFF)],
                   leading: const RoundedIconBadge(
                     icon: Icons.record_voice_over_rounded,
@@ -103,8 +103,8 @@ class LearnDetailScreen extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: CuteCard(
-                  title: 'Mini İpucu',
-                  subtitle: 'Kartlara sırayla dokun ve isimlerini tekrar et.',
+                  title: 'Mini Ipucu',
+                  subtitle: 'Kartlara sirayla dokun ve isimlerini tekrar et.',
                   gradientColors: const [Color(0xFFFFFFFF), Color(0xFFFFF6EA)],
                   leading: const RoundedIconBadge(
                     icon: Icons.lightbulb_rounded,

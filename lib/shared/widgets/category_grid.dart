@@ -32,14 +32,23 @@ class CategoryGrid extends StatelessWidget {
           children.length,
           math.min(maxCrossAxisCount, idealCount),
         );
+        final rows = (children.length / count).ceil();
+        final tileWidth =
+            (constraints.maxWidth - (spacing * (count - 1))) / count;
+        final preferredTileHeight = tileWidth / childAspectRatio;
+        final availableTileHeight = constraints.maxHeight.isFinite
+            ? (constraints.maxHeight - (spacing * (rows - 1))) / rows
+            : preferredTileHeight;
+        final tileHeight = math.min(preferredTileHeight, availableTileHeight);
+        final adjustedAspectRatio = tileWidth / tileHeight;
 
         return GridView.count(
           crossAxisCount: count,
-          shrinkWrap: true,
+          shrinkWrap: false,
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: spacing,
           crossAxisSpacing: spacing,
-          childAspectRatio: childAspectRatio,
+          childAspectRatio: adjustedAspectRatio,
           children: children,
         );
       },

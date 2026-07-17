@@ -1,13 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mini_kasif/core/constants/app_colors.dart';
 import 'package:mini_kasif/core/constants/app_sizes.dart';
 import 'package:mini_kasif/core/constants/app_text_styles.dart';
 import 'package:mini_kasif/core/services/audio_settings_service.dart';
 import 'package:mini_kasif/shared/widgets/animated_background.dart';
+import 'package:mini_kasif/shared/widgets/back_button_widget.dart';
 import 'package:mini_kasif/shared/widgets/celebration_burst.dart';
-import 'package:mini_kasif/shared/widgets/cute_card.dart';
-import 'package:mini_kasif/shared/widgets/top_bar.dart';
 import 'package:provider/provider.dart';
 
 class ShadowGameScreen extends StatefulWidget {
@@ -18,56 +18,177 @@ class ShadowGameScreen extends StatefulWidget {
 }
 
 class _ShadowGameScreenState extends State<ShadowGameScreen> {
-  final List<_ShadowRound> _rounds = const [
+  static const List<_ShadowRound> _roundTemplates = [
     _ShadowRound(
-      targetIcon: Icons.pets_rounded,
+      targetEmoji: '🐱',
       answer: 'Kedi',
       options: [
-        _ShadowOption('Kuş', Icons.flutter_dash_rounded),
-        _ShadowOption('Kedi', Icons.pets_rounded),
-        _ShadowOption('Balık', Icons.set_meal_rounded),
+        _ShadowOption('Kus', '🐦'),
+        _ShadowOption('Kedi', '🐱'),
+        _ShadowOption('Balik', '🐟'),
       ],
     ),
     _ShadowRound(
-      targetIcon: Icons.directions_car_filled_rounded,
+      targetEmoji: '🚗',
+      shadowOffset: Offset(0, -34),
       answer: 'Araba',
       options: [
-        _ShadowOption('Araba', Icons.directions_car_filled_rounded),
-        _ShadowOption('Uçak', Icons.airplanemode_active_rounded),
-        _ShadowOption('Otobüs', Icons.directions_bus_rounded),
+        _ShadowOption('Araba', '🚗'),
+        _ShadowOption('Ucak', '✈️'),
+        _ShadowOption('Otobus', '🚌'),
       ],
     ),
     _ShadowRound(
-      targetIcon: Icons.local_florist_rounded,
-      answer: 'Çiçek',
+      targetEmoji: '🌸',
+      answer: 'Cicek',
       options: [
-        _ShadowOption('Ağaç', Icons.park_rounded),
-        _ShadowOption('Yıldız', Icons.star_rounded),
-        _ShadowOption('Çiçek', Icons.local_florist_rounded),
+        _ShadowOption('Agac', '🌳'),
+        _ShadowOption('Yildiz', '⭐'),
+        _ShadowOption('Cicek', '🌸'),
+      ],
+    ),
+    _ShadowRound(
+      targetEmoji: '🍎',
+      answer: 'Elma',
+      options: [
+        _ShadowOption('Muz', '🍌'),
+        _ShadowOption('Elma', '🍎'),
+        _ShadowOption('Uzum', '🍇'),
+      ],
+    ),
+    _ShadowRound(
+      targetEmoji: '🐶',
+      answer: 'Kopek',
+      options: [
+        _ShadowOption('Kopek', '🐶'),
+        _ShadowOption('Tavsan', '🐰'),
+        _ShadowOption('Ayi', '🐻'),
+      ],
+    ),
+    _ShadowRound(
+      targetEmoji: '🚀',
+      answer: 'Roket',
+      options: [
+        _ShadowOption('Gezegen', '🪐'),
+        _ShadowOption('Roket', '🚀'),
+        _ShadowOption('Balon', '🎈'),
+      ],
+    ),
+    _ShadowRound(
+      targetEmoji: '⚽',
+      answer: 'Top',
+      options: [
+        _ShadowOption('Top', '⚽'),
+        _ShadowOption('Zar', '🎲'),
+        _ShadowOption('Hediye', '🎁'),
+      ],
+    ),
+    _ShadowRound(
+      targetEmoji: '🦋',
+      answer: 'Kelebek',
+      options: [
+        _ShadowOption('Ari', '🐝'),
+        _ShadowOption('Kelebek', '🦋'),
+        _ShadowOption('Kaplumbaga', '🐢'),
+      ],
+    ),
+    _ShadowRound(
+      targetEmoji: '🏠',
+      answer: 'Ev',
+      options: [
+        _ShadowOption('Kale', '🏰'),
+        _ShadowOption('CadIr', '⛺'),
+        _ShadowOption('Ev', '🏠'),
+      ],
+    ),
+    _ShadowRound(
+      targetEmoji: '☀️',
+      answer: 'Gunes',
+      options: [
+        _ShadowOption('Ay', '🌙'),
+        _ShadowOption('Bulut', '☁️'),
+        _ShadowOption('Gunes', '☀️'),
+      ],
+    ),
+    _ShadowRound(
+      targetEmoji: '🎵',
+      answer: 'Nota',
+      options: [
+        _ShadowOption('Kalp', '❤️'),
+        _ShadowOption('Nota', '🎵'),
+        _ShadowOption('Cicek', '🌼'),
       ],
     ),
   ];
 
+  late List<_ShadowRound> _rounds;
   int _index = 0;
   bool _showCelebration = false;
+  bool _isComplete = false;
+  bool _revealAnswer = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _rounds = _buildShuffledRounds();
+  }
+
+  List<_ShadowRound> _buildShuffledRounds() {
+    final random = math.Random();
+    final rounds =
+        _roundTemplates
+            .map((round) {
+              final options = [...round.options]..shuffle(random);
+              return round.copyWith(options: options);
+            })
+            .toList(growable: false)
+          ..shuffle(random);
+
+    return rounds;
+  }
 
   Future<void> _checkAnswer(String value) async {
+    if (_isComplete || _revealAnswer) {
+      return;
+    }
+
     final audio = context.read<AudioSettingsService>();
     final round = _rounds[_index];
 
     if (value == round.answer) {
       audio.playSuccess();
-      setState(() => _showCelebration = true);
+      setState(() {
+        _showCelebration = true;
+        _revealAnswer = true;
+      });
       await Future.delayed(const Duration(milliseconds: 900));
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
+
       setState(() {
         _showCelebration = false;
-        _index = (_index + 1) % _rounds.length;
+        _revealAnswer = false;
+        if (_index == _rounds.length - 1) {
+          _isComplete = true;
+        } else {
+          _index++;
+        }
       });
     } else {
       audio.playError();
       await HapticFeedback.lightImpact();
     }
+  }
+
+  void _restartGame() {
+    setState(() {
+      _rounds = _buildShuffledRounds();
+      _index = 0;
+      _isComplete = false;
+      _showCelebration = false;
+      _revealAnswer = false;
+    });
   }
 
   @override
@@ -82,92 +203,107 @@ class _ShadowGameScreenState extends State<ShadowGameScreen> {
             padding: const EdgeInsets.all(AppSizes.screenPadding),
             child: Stack(
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TopBar(
-                      title: 'Gölgeyi Bul',
-                      subtitle: 'Soldaki gölgeye en uygun şekli seç.',
-                      showBack: true,
-                      onBackTap: () {
-                        audio.playTap();
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              margin: const EdgeInsets.only(right: 14),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.9),
-                                borderRadius: BorderRadius.circular(32),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    round.targetIcon,
-                                    size: 130,
-                                    color: Colors.black.withValues(alpha: 0.72),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'Bu gölge hangisi?',
-                                    style: AppTextStyles.pageTitle,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Column(
-                              children: round.options
-                                  .map(
-                                    (option) => Expanded(
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 12,
-                                        ),
-                                        child: CuteCard(
-                                          title: option.label,
-                                          subtitle: 'Doğru şekli dikkatle bul.',
-                                          gradientColors: const [
-                                            Color(0xFFFFFFFF),
-                                            Color(0xFFF7FBFF),
-                                          ],
-                                          leading: Container(
-                                            width: 58,
-                                            height: 58,
-                                            decoration: BoxDecoration(
-                                              color: AppColors.sunshine
-                                                  .withValues(alpha: 0.2),
-                                              borderRadius:
-                                                  BorderRadius.circular(18),
+                Positioned.fill(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final shadowSize = math
+                                .min(
+                                  constraints.maxWidth * 0.92,
+                                  constraints.maxHeight * 0.92,
+                                )
+                                .clamp(340.0, 460.0);
+                            final targetStyle = TextStyle(
+                              fontSize: shadowSize * 0.82,
+                              height: 1,
+                            );
+
+                            return Center(
+                              child: Transform.translate(
+                                offset: Offset(
+                                  44 + round.shadowOffset.dx,
+                                  round.shadowOffset.dy,
+                                ),
+                                child: SizedBox(
+                                  width: shadowSize,
+                                  height: shadowSize,
+                                  child: AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 220),
+                                    child: _revealAnswer
+                                        ? Center(
+                                            key: const ValueKey('answer'),
+                                            child: Text(
+                                              round.targetEmoji,
+                                              style: targetStyle,
                                             ),
-                                            child: Icon(
-                                              option.icon,
-                                              color: AppColors.ink,
-                                              size: 30,
+                                          )
+                                        : ColorFiltered(
+                                            key: const ValueKey('shadow'),
+                                            colorFilter: const ColorFilter.mode(
+                                              Colors.black,
+                                              BlendMode.srcIn,
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                round.targetEmoji,
+                                                style: targetStyle,
+                                              ),
                                             ),
                                           ),
-                                          onTap: () =>
-                                              _checkAnswer(option.label),
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
-                          ),
-                        ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        flex: 2,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: round.options.map((option) {
+                              final isLast = option == round.options.last;
+
+                              return Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: isLast ? 0 : 10,
+                                ),
+                                child: _ShadowOptionTile(
+                                  emoji: option.emoji,
+                                  onTap: () => _checkAnswer(option.label),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                BackButtonWidget(
+                  onTap: () {
+                    audio.playBack();
+                    Navigator.of(context).pop();
+                  },
                 ),
                 CelebrationBurst(active: _showCelebration),
+                if (_isComplete)
+                  _GameCompleteOverlay(
+                    title: 'Harika!',
+                    message: 'Tum golgeleri dogru buldun.',
+                    onReplay: () {
+                      audio.playTap();
+                      _restartGame();
+                    },
+                    onExit: () {
+                      audio.playBack();
+                      Navigator.of(context).pop();
+                    },
+                  ),
               ],
             ),
           ),
@@ -179,19 +315,139 @@ class _ShadowGameScreenState extends State<ShadowGameScreen> {
 
 class _ShadowRound {
   const _ShadowRound({
-    required this.targetIcon,
+    required this.targetEmoji,
     required this.answer,
     required this.options,
+    this.shadowOffset = Offset.zero,
   });
 
-  final IconData targetIcon;
+  final String targetEmoji;
   final String answer;
   final List<_ShadowOption> options;
+  final Offset shadowOffset;
+
+  _ShadowRound copyWith({List<_ShadowOption>? options}) {
+    return _ShadowRound(
+      targetEmoji: targetEmoji,
+      answer: answer,
+      options: options ?? this.options,
+      shadowOffset: shadowOffset,
+    );
+  }
 }
 
 class _ShadowOption {
-  const _ShadowOption(this.label, this.icon);
+  const _ShadowOption(this.label, this.emoji);
 
   final String label;
-  final IconData icon;
+  final String emoji;
+}
+
+class _ShadowOptionTile extends StatefulWidget {
+  const _ShadowOptionTile({required this.emoji, required this.onTap});
+
+  final String emoji;
+  final VoidCallback onTap;
+
+  @override
+  State<_ShadowOptionTile> createState() => _ShadowOptionTileState();
+}
+
+class _ShadowOptionTileState extends State<_ShadowOptionTile> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: (_) => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.95 : 1,
+        duration: const Duration(milliseconds: 120),
+        child: Container(
+          width: 104,
+          height: 104,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFF0F4FA), width: 1.6),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x223A5D8B),
+                blurRadius: 18,
+                offset: Offset(0, 9),
+              ),
+            ],
+          ),
+          child: Center(
+            child: SizedBox(
+              width: 68,
+              height: 68,
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: Text(widget.emoji, style: const TextStyle(height: 1)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GameCompleteOverlay extends StatelessWidget {
+  const _GameCompleteOverlay({
+    required this.title,
+    required this.message,
+    required this.onReplay,
+    required this.onExit,
+  });
+
+  final String title;
+  final String message;
+  final VoidCallback onReplay;
+  final VoidCallback onExit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: ColoredBox(
+        color: Colors.black.withValues(alpha: 0.18),
+        child: Center(
+          child: Container(
+            width: 360,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title, style: AppTextStyles.pageTitle),
+                const SizedBox(height: 10),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body(),
+                ),
+                const SizedBox(height: 18),
+                FilledButton(
+                  onPressed: onReplay,
+                  child: const Text('Yeniden Oyna'),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: onExit,
+                  child: const Text('Oyunlara Don'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

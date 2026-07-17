@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mini_kasif/core/constants/app_colors.dart';
 
 class BackButtonWidget extends StatelessWidget {
   const BackButtonWidget({super.key, required this.onTap});
@@ -8,35 +7,62 @@ class BackButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const radius = 20.0;
+
     return Material(
       color: Colors.transparent,
-      shape: const CircleBorder(),
+      borderRadius: BorderRadius.circular(radius),
       child: InkWell(
-        customBorder: const CircleBorder(),
+        borderRadius: BorderRadius.circular(radius),
         onTap: onTap,
         child: Ink(
-          width: 52,
-          height: 52,
+          width: 56,
+          height: 56,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(radius),
             gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFFFE99A), Color(0xFFFFC861)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFFFD85A), Color(0xFFFF8A1F)],
             ),
-            border: Border.all(color: Colors.white, width: 2.2),
+            border: Border.all(color: const Color(0xFFE06B00), width: 1.6),
             boxShadow: const [
               BoxShadow(
-                color: AppColors.shadow,
+                color: Color(0x30D85A00),
                 blurRadius: 14,
-                offset: Offset(0, 8),
+                offset: Offset(0, 6),
               ),
             ],
           ),
-          child: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.ink,
-            size: 28,
+          child: Stack(
+            children: const [
+              Positioned(
+                left: 7,
+                right: 7,
+                top: 6,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Color(0x45FFFFFF),
+                    borderRadius: BorderRadius.all(Radius.circular(14)),
+                  ),
+                  child: SizedBox(height: 15),
+                ),
+              ),
+              Center(
+                child: Icon(
+                  Icons.arrow_back_rounded,
+                  color: Colors.white,
+                  size: 34,
+                  shadows: [
+                    Shadow(
+                      color: Color(0x7FA94E00),
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

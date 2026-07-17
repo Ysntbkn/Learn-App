@@ -63,6 +63,14 @@ class _CuteCardState extends State<CuteCard>
   Widget build(BuildContext context) {
     final gradient =
         widget.gradientColors ?? const [Color(0xFFFFFFFF), Color(0xFFF5FBFF)];
+    final hasSubtitle = widget.subtitle?.isNotEmpty ?? false;
+    final hasHeader =
+        widget.leading != null ||
+        widget.trailing != null ||
+        widget.badge != null ||
+        widget.showArrow ||
+        widget.title.isNotEmpty ||
+        hasSubtitle;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -105,74 +113,76 @@ class _CuteCardState extends State<CuteCard>
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: widget.alignment,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (widget.leading != null) widget.leading!,
-                            if (widget.leading != null)
-                              const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (widget.badge != null)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.55,
+                        if (hasHeader)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (widget.leading != null) widget.leading!,
+                              if (widget.leading != null)
+                                const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (widget.badge != null)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
                                         ),
-                                        borderRadius: BorderRadius.circular(
-                                          999,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.55,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          widget.badge!,
+                                          style: AppTextStyles.badge,
                                         ),
                                       ),
-                                      child: Text(
-                                        widget.badge!,
-                                        style: AppTextStyles.badge,
+                                    if (widget.badge != null)
+                                      const SizedBox(height: 10),
+                                    if (widget.title.isNotEmpty)
+                                      Text(
+                                        widget.title,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTextStyles.cardTitle,
                                       ),
-                                    ),
-                                  if (widget.badge != null)
-                                    const SizedBox(height: 10),
-                                  Text(
-                                    widget.title,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.cardTitle,
+                                    if (hasSubtitle && widget.title.isNotEmpty)
+                                      const SizedBox(height: 8),
+                                    if (hasSubtitle)
+                                      Text(
+                                        widget.subtitle!,
+                                        maxLines: 3,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTextStyles.cardSubtitle,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              if (widget.trailing != null) widget.trailing!,
+                              if (widget.showArrow)
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.82),
+                                    shape: BoxShape.circle,
                                   ),
-                                  if (widget.subtitle != null)
-                                    const SizedBox(height: 8),
-                                  if (widget.subtitle != null)
-                                    Text(
-                                      widget.subtitle!,
-                                      maxLines: 3,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTextStyles.cardSubtitle,
-                                    ),
-                                ],
-                              ),
-                            ),
-                            if (widget.trailing != null) widget.trailing!,
-                            if (widget.showArrow)
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.82),
-                                  shape: BoxShape.circle,
+                                  child: const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    color: AppColors.ink,
+                                  ),
                                 ),
-                                child: const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  color: AppColors.ink,
-                                ),
-                              ),
-                          ],
-                        ),
+                            ],
+                          ),
                         if (widget.footer != null) ...[
-                          const SizedBox(height: 12),
+                          if (hasHeader) const SizedBox(height: 12),
                           widget.footer!,
                         ],
                       ],

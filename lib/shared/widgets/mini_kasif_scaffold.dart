@@ -15,7 +15,9 @@ class MiniKasifScaffold extends StatelessWidget {
     this.padding,
     this.scrollable = true,
     this.centerTitle = true,
+    this.showTitle = true,
     this.maxWidth = AppSizes.contentMaxWidth,
+    this.backgroundAssetPath = 'assets/anaysafa/arkaplan.webp',
   });
 
   final Widget child;
@@ -27,7 +29,9 @@ class MiniKasifScaffold extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final bool scrollable;
   final bool centerTitle;
+  final bool showTitle;
   final double maxWidth;
+  final String backgroundAssetPath;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +39,7 @@ class MiniKasifScaffold extends StatelessWidget {
 
     return Scaffold(
       body: AnimatedBackground(
+        assetPath: backgroundAssetPath,
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -57,8 +62,9 @@ class MiniKasifScaffold extends StatelessWidget {
                             onBackTap: onBackTap,
                             trailing: trailing,
                             centerTitle: centerTitle,
+                            showTitle: showTitle,
                           ),
-                        if (title != null)
+                        if (title != null && showTitle)
                           const SizedBox(height: AppSizes.sectionGap),
                         if (scrollable) child else Expanded(child: child),
                       ],

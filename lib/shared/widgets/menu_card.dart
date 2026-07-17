@@ -21,6 +21,7 @@ class MenuCard extends StatefulWidget {
     this.titleStyle,
     this.subtitleStyle,
     this.floatAnimation = false,
+    this.showTitle = true,
   }) : assert(icon != null || iconChild != null);
 
   final String title;
@@ -37,6 +38,7 @@ class MenuCard extends StatefulWidget {
   final TextStyle? titleStyle;
   final TextStyle? subtitleStyle;
   final bool floatAnimation;
+  final bool showTitle;
 
   @override
   State<MenuCard> createState() => _MenuCardState();
@@ -84,11 +86,13 @@ class _MenuCardState extends State<MenuCard>
         widget.titleStyle ??
         AppTextStyles.cardTitle.copyWith(
           fontSize: 18,
-          color: const Color(0xFF24415F),
+          color: const Color(0xFF223454),
         );
     final subtitleStyle =
         widget.subtitleStyle ??
-        AppTextStyles.cardSubtitle.copyWith(color: AppColors.softInk);
+        AppTextStyles.cardSubtitle.copyWith(
+          color: AppColors.softInk.withValues(alpha: 0.90),
+        );
 
     return AnimatedBuilder(
       animation: _controller,
@@ -116,17 +120,30 @@ class _MenuCardState extends State<MenuCard>
                   height: widget.height,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
                       colors: widget.colors,
                     ),
                     borderRadius: BorderRadius.circular(widget.borderRadius),
-                    border: Border.all(color: AppColors.cardStroke, width: 1.8),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.84),
+                      width: 1.4,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: widget.colors.last.withValues(alpha: 0.22),
-                        blurRadius: 22,
-                        offset: const Offset(0, 14),
+                        color: Colors.white.withValues(alpha: 0.18),
+                        blurRadius: 4,
+                        offset: const Offset(0, -1),
+                      ),
+                      BoxShadow(
+                        color: widget.colors.last.withValues(alpha: 0.18),
+                        blurRadius: 18,
+                        offset: const Offset(0, 10),
+                      ),
+                      BoxShadow(
+                        color: widget.colors.last.withValues(alpha: 0.24),
+                        blurRadius: 28,
+                        offset: const Offset(0, 18),
                       ),
                     ],
                   ),
@@ -145,8 +162,8 @@ class _MenuCardState extends State<MenuCard>
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Colors.white.withValues(alpha: 0.34),
-                                Colors.white.withValues(alpha: 0.06),
+                                Colors.white.withValues(alpha: 0.46),
+                                Colors.white.withValues(alpha: 0.14),
                               ],
                             ),
                           ),
@@ -169,7 +186,7 @@ class _MenuCardState extends State<MenuCard>
                                   vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.68),
+                                  color: Colors.white.withValues(alpha: 0.48),
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(value, style: AppTextStyles.badge),
@@ -186,20 +203,32 @@ class _MenuCardState extends State<MenuCard>
                                     ),
                               ),
                             ),
-                            const SizedBox(height: 14),
-                            Text(
-                              widget.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: titleStyle,
-                            ),
-                            if (widget.subtitle case final value?) ...[
-                              const SizedBox(height: 8),
+                            if (widget.showTitle) ...[
+                              const SizedBox(height: 14),
                               Text(
-                                value,
+                                widget.title,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: subtitleStyle,
+                                style: titleStyle,
+                              ),
+                            ],
+                            if (widget.subtitle case final value?) ...[
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.36),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Text(
+                                  value,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: subtitleStyle,
+                                ),
                               ),
                             ],
                           ],

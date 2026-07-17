@@ -2,6 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mini_kasif/core/constants/app_colors.dart';
 
+class _NoTransitionsPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _NoTransitionsPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return child;
+  }
+}
+
 class AppTheme {
   static ThemeData get lightTheme {
     final baseTextTheme = GoogleFonts.fredokaTextTheme();
@@ -33,11 +48,11 @@ class AppTheme {
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.android: _NoTransitionsPageTransitionsBuilder(),
+          TargetPlatform.iOS: _NoTransitionsPageTransitionsBuilder(),
+          TargetPlatform.windows: _NoTransitionsPageTransitionsBuilder(),
+          TargetPlatform.macOS: _NoTransitionsPageTransitionsBuilder(),
+          TargetPlatform.linux: _NoTransitionsPageTransitionsBuilder(),
         },
       ),
       filledButtonTheme: FilledButtonThemeData(
