@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="255" height="560" version="1.1" viewBox="200 180 255 560">
+  <g id="sabit_direk">
+    <rect x="316.58" y="187.1" width="20.02" height="157.84" rx="8.25" ry="8.25" fill="#7a7d7c" stroke="#1d1d1b" stroke-miterlimit="10" stroke-width="3"/>
+    <rect x="301.6" y="242.46" width="8.83" height="17.97" transform="translate(557.46 -54.57) rotate(90)" fill="#323c35" stroke="#1d1d1b" stroke-miterlimit="10" stroke-width="3"/>
+    <path d="M442.87,691.84v17.67c0,9.11-27.13,16.49-60.59,16.49s-60.59-7.38-60.59-16.49v-17.67c0,9.11,27.13,16.49,60.59,16.49s60.59-7.38,60.59-16.49Z" fill="#797979" stroke="#1d1d1b" stroke-miterlimit="10" stroke-width="3"/>
+    <ellipse cx="382.28" cy="691.84" rx="60.59" ry="16.49" fill="#797979" stroke="#1d1d1b" stroke-miterlimit="10" stroke-width="3"/>
+    <polygon points="338.18 287.82 388.25 314.32 388.25 693.02 377.64 693.02 377.64 321.09 338.18 300.63 338.18 287.82" fill="#323c35" stroke="#1d1d1b" stroke-miterlimit="10" stroke-width="3"/>
+  </g>
+</svg>

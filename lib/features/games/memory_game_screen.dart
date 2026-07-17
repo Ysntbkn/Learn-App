@@ -1,13 +1,13 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:mini_kasif/core/constants/app_colors.dart';
-import 'package:mini_kasif/core/constants/app_sizes.dart';
 import 'package:mini_kasif/core/constants/app_text_styles.dart';
 import 'package:mini_kasif/core/services/audio_settings_service.dart';
 import 'package:mini_kasif/shared/widgets/animated_background.dart';
+import 'package:mini_kasif/shared/widgets/back_button_widget.dart';
 import 'package:mini_kasif/shared/widgets/celebration_burst.dart';
-import 'package:mini_kasif/shared/widgets/top_bar.dart';
 import 'package:provider/provider.dart';
 
 class MemoryGameScreen extends StatefulWidget {
@@ -22,13 +22,27 @@ class MemoryGameScreen extends StatefulWidget {
 
 class _MemoryGameScreenState extends State<MemoryGameScreen> {
   final Random _random = Random();
+  static const List<List<String>> _emojiDecks = [
+    ['🚗', '🚌', '🚂', '🚀', '🚲', '🚜', '🏍️', '✈️', '🚢', '🚁'],
+    ['🐶', '🐱', '🦁', '🐼', '🐸', '🐵', '🐰', '🐨', '🦊', '🐯'],
+    ['🍎', '🍌', '🍇', '🍉', '🍓', '🍍', '🍒', '🥝', '🍊', '🥥'],
+    ['⚽', '🏀', '🏈', '🎾', '🏐', '⚾', '🥎', '🎱', '🏓', '🏸'],
+    ['🌞', '🌈', '⭐', '☁️', '🌙', '❄️', '⚡', '🔥', '🌊', '🌪️'],
+    ['🎸', '🎹', '🥁', '🎺', '🎻', '🎷', '🪘', '🎤', '🎧', '🎼'],
+    ['🧩', '🎲', '🪀', '🧸', '🎯', '🎳', '🛝', '🎮', '🪁', '♟️'],
+    ['🍕', '🍔', '🍟', '🌭', '🍿', '🧁', '🍩', '🍪', '🍭', '🍦'],
+    ['🌷', '🌻', '🌵', '🌴', '🍀', '🌺', '🪻', '🌹', '🌼', '🌸'],
+    ['👑', '🎒', '🕶️', '⌚', '🎈', '🎁', '💎', '🪄', '🧠', '📚'],
+  ];
 
   late List<_MemoryCardModel> _cards;
   final List<int> _openedIndexes = [];
+  Timer? _timer;
   bool _busy = false;
   bool _showCelebration = false;
-  int _attempts = 0;
+  int _elapsedSeconds = 0;
   int _score = 0;
+  int _currentDeckIndex = -1;
 
   @override
   void initState() {
@@ -38,38 +52,59 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
 
   void _setupGame() {
     final pairCount = (widget.rows * widget.columns) ~/ 2;
-    final sourceIcons = <IconData>[
-      Icons.calculate_rounded,
-      Icons.abc_rounded,
-      Icons.auto_awesome_rounded,
-      Icons.sports_esports_rounded,
-      Icons.pets_rounded,
-      Icons.music_note_rounded,
-      Icons.palette_rounded,
-      Icons.rocket_launch_rounded,
-      Icons.star_rounded,
-      Icons.favorite_rounded,
-      Icons.park_rounded,
-      Icons.icecream_rounded,
-    ];
-    final selectedIcons = sourceIcons.take(pairCount).toList();
-    final icons = [...selectedIcons, ...selectedIcons]..shuffle(_random);
+    _currentDeckIndex = _nextDeckIndex();
+    final sourceDeck = _emojiDecks[_currentDeckIndex];
+    final selectedEmojis = sourceDeck.take(pairCount).toList();
+    final emojis = [...selectedEmojis, ...selectedEmojis]..shuffle(_random);
 
     _cards = List.generate(
-      icons.length,
-      (index) => _MemoryCardModel(icon: icons[index]),
+      emojis.length,
+      (index) => _MemoryCardModel(emoji: emojis[index]),
     );
     _openedIndexes.clear();
     _busy = false;
     _showCelebration = false;
-    _attempts = 0;
+    _elapsedSeconds = 0;
     _score = 0;
+    _startTimer();
+  }
+
+  int _nextDeckIndex() {
+    if (_emojiDecks.length <= 1) {
+      return 0;
+    }
+
+    var nextIndex = _random.nextInt(_emojiDecks.length);
+    while (nextIndex == _currentDeckIndex) {
+      nextIndex = _random.nextInt(_emojiDecks.length);
+    }
+    return nextIndex;
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _elapsedSeconds++;
+      });
+    });
+  }
+
+  void _stopTimer() {
+    _timer?.cancel();
+    _timer = null;
   }
 
   Future<void> _onCardTapped(int index) async {
     final audio = context.read<AudioSettingsService>();
 
-    if (_busy || _cards[index].isMatched || _cards[index].isVisible) return;
+    if (_busy || _cards[index].isMatched || _cards[index].isVisible) {
+      return;
+    }
 
     audio.playTap();
     setState(() {
@@ -77,19 +112,20 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
       _openedIndexes.add(index);
     });
 
-    if (_openedIndexes.length < 2) return;
+    if (_openedIndexes.length < 2) {
+      return;
+    }
 
     _busy = true;
-    _attempts += 1;
     await Future.delayed(const Duration(milliseconds: 650));
 
     final first = _openedIndexes[0];
     final second = _openedIndexes[1];
 
-    if (_cards[first].icon == _cards[second].icon) {
+    if (_cards[first].emoji == _cards[second].emoji) {
       _cards[first].isMatched = true;
       _cards[second].isMatched = true;
-      _score += 25;
+      _score += 100;
       audio.playSuccess();
       _triggerCelebration();
     } else {
@@ -100,6 +136,9 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
 
     _openedIndexes.clear();
     _busy = false;
+    if (_cards.every((card) => card.isMatched)) {
+      _stopTimer();
+    }
     setState(() {});
   }
 
@@ -112,145 +151,87 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
   }
 
   @override
+  void dispose() {
+    _stopTimer();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final audio = context.read<AudioSettingsService>();
-    final matchedCount = _cards.where((card) => card.isMatched).length ~/ 2;
     final totalPairs = (widget.rows * widget.columns) ~/ 2;
-    final isComplete = matchedCount == totalPairs;
-    final screenSize = MediaQuery.sizeOf(context);
-    final isLandscape = screenSize.width > screenSize.height;
+    final isComplete =
+        _cards.where((card) => card.isMatched).length ~/ 2 == totalPairs;
 
     return Scaffold(
       body: AnimatedBackground(
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(AppSizes.screenPadding),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
             child: Stack(
               children: [
-                Column(
+                Positioned.fill(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final spacing = widget.columns >= 6 ? 16.0 : 18.0;
+                      final gridMetrics = _gridMetrics(
+                        availableWidth: min(constraints.maxWidth, 600),
+                        availableHeight: constraints.maxHeight - 12,
+                        spacing: spacing,
+                      );
+
+                      return Center(
+                        child: _MemoryGrid(
+                          cards: _cards,
+                          columns: widget.columns,
+                          spacing: gridMetrics.spacing,
+                          cardSize: gridMetrics.cardSize,
+                          gridWidth: gridMetrics.gridWidth,
+                          gridHeight: gridMetrics.gridHeight,
+                          onCardTapped: _onCardTapped,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TopBar(
-                      title: 'Kart E\u015fle\u015ftirme',
-                      subtitle: null,
-                      showBack: true,
-                      centerTitle: true,
-                      titleStyle: AppTextStyles.heroTitle.copyWith(
-                        fontSize: isLandscape ? 28 : 24,
-                        color: const Color(0xFFE471E0),
-                      ),
-                      onBackTap: () {
-                        audio.playTap();
+                    BackButtonWidget(
+                      onTap: () {
+                        audio.playBack();
                         Navigator.of(context).pop();
                       },
                     ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          const gridSpacing = 14.0;
-                          final denseBoard =
-                              constraints.maxHeight < 420 ||
-                              (widget.rows >= 3 && constraints.maxHeight < 520);
-                          final useVerticalLayout =
-                              constraints.maxWidth < 760 ||
-                              constraints.maxHeight < 420 ||
-                              (widget.rows >= 3 && constraints.maxHeight < 560);
-
-                          if (useVerticalLayout) {
-                            final boardHeight = denseBoard ? 176.0 : 206.0;
-                            final contentGap = denseBoard ? 12.0 : 16.0;
-                            final availableGridHeight = max(
-                              160.0,
-                              constraints.maxHeight - boardHeight - contentGap,
-                            );
-                            final gridMetrics = _gridMetrics(
-                              availableWidth: constraints.maxWidth,
-                              availableHeight: availableGridHeight,
-                              spacing: gridSpacing,
-                            );
-
-                            return Column(
-                              children: [
-                                SizedBox(
-                                  height: boardHeight,
-                                  child: _ScoreBoard(
-                                    score: _score,
-                                    attempts: _attempts,
-                                    matchedCount: matchedCount,
-                                    totalPairs: totalPairs,
-                                    isComplete: isComplete,
-                                    onRestart: () {
-                                      audio.playTap();
-                                      setState(_setupGame);
-                                    },
-                                  ),
-                                ),
-                                SizedBox(height: contentGap),
-                                Expanded(
-                                  child: Center(
-                                    child: _MemoryGrid(
-                                      cards: _cards,
-                                      columns: widget.columns,
-                                      spacing: gridSpacing,
-                                      cardSize: gridMetrics.cardSize,
-                                      gridWidth: gridMetrics.gridWidth,
-                                      gridHeight: gridMetrics.gridHeight,
-                                      onCardTapped: _onCardTapped,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          }
-
-                          final boardWidth = denseBoard ? 150.0 : 170.0;
-                          final contentGap = denseBoard ? 12.0 : 18.0;
-                          final usableGridWidth =
-                              constraints.maxWidth - boardWidth - contentGap;
-                          final gridMetrics = _gridMetrics(
-                            availableWidth: usableGridWidth,
-                            availableHeight: constraints.maxHeight,
-                            spacing: gridSpacing,
-                          );
-
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: boardWidth,
-                                child: _ScoreBoard(
-                                  score: _score,
-                                  attempts: _attempts,
-                                  matchedCount: matchedCount,
-                                  totalPairs: totalPairs,
-                                  isComplete: isComplete,
-                                  onRestart: () {
-                                    audio.playTap();
-                                    setState(_setupGame);
-                                  },
-                                ),
-                              ),
-                              SizedBox(width: contentGap),
-                              Expanded(
-                                child: Center(
-                                  child: _MemoryGrid(
-                                    cards: _cards,
-                                    columns: widget.columns,
-                                    spacing: gridSpacing,
-                                    cardSize: gridMetrics.cardSize,
-                                    gridWidth: gridMetrics.gridWidth,
-                                    gridHeight: gridMetrics.gridHeight,
-                                    onCardTapped: _onCardTapped,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                    const Spacer(),
+                    _MemoryStatusBoard(
+                      elapsedSeconds: _elapsedSeconds,
+                      score: _score,
                     ),
                   ],
                 ),
+                if (isComplete)
+                  Positioned(
+                    bottom: 8,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: FilledButton(
+                        onPressed: () {
+                          audio.playTap();
+                          setState(_setupGame);
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFFB765E8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 26,
+                            vertical: 12,
+                          ),
+                        ),
+                        child: const Text('Yeniden Oyna'),
+                      ),
+                    ),
+                  ),
                 CelebrationBurst(active: _showCelebration || isComplete),
               ],
             ),
@@ -269,15 +250,27 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
         (availableWidth - (spacing * (widget.columns - 1))) / widget.columns;
     final maxCardHeight =
         (availableHeight - (spacing * (widget.rows - 1))) / widget.rows;
-    final minimumSize = widget.rows * widget.columns > 8 ? 32.0 : 40.0;
-    final cardSize = max(minimumSize, min(maxCardWidth, maxCardHeight));
+    final isSixColumnMode = widget.columns >= 6;
+    final minimumSize = isSixColumnMode ? 52.0 : 76.0;
+    final cappedSize = isSixColumnMode ? 90.0 : 124.0;
+    final cardSize = max(
+      minimumSize,
+      min(cappedSize, min(maxCardWidth, maxCardHeight)),
+    );
 
     return _GridMetrics(
+      spacing: spacing,
       cardSize: cardSize,
       gridWidth: (cardSize * widget.columns) + (spacing * (widget.columns - 1)),
       gridHeight: (cardSize * widget.rows) + (spacing * (widget.rows - 1)),
     );
   }
+}
+
+String _formatElapsed(int totalSeconds) {
+  final minutes = totalSeconds ~/ 60;
+  final seconds = totalSeconds % 60;
+  return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
 }
 
 class _MemoryGrid extends StatelessWidget {
@@ -315,45 +308,16 @@ class _MemoryGrid extends StatelessWidget {
         ),
         itemBuilder: (context, index) {
           final card = cards[index];
-          final radius = min(24.0, cardSize * 0.24);
+          final radius = min(28.0, cardSize * 0.22);
+          final isOpen = card.isVisible || card.isMatched;
 
           return GestureDetector(
             onTap: () => onCardTapped(index),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutBack,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: card.isVisible || card.isMatched
-                      ? const [Color(0xFFF6F7FF), Color(0xFFBEDCFF)]
-                      : const [Color(0xFFBFE6FF), Color(0xFF8FCAFF)],
-                ),
-                borderRadius: BorderRadius.circular(radius),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.shadow,
-                    blurRadius: 18,
-                    offset: Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Center(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 240),
-                  transitionBuilder: (child, animation) =>
-                      ScaleTransition(scale: animation, child: child),
-                  child: card.isVisible || card.isMatched
-                      ? Icon(
-                          card.icon,
-                          key: ValueKey('open-$index-${card.icon.codePoint}'),
-                          size: cardSize * 0.34,
-                          color: AppColors.ink,
-                        )
-                      : const SizedBox(key: ValueKey('closed')),
-                ),
-              ),
+            child: _MemoryFlipTile(
+              radius: radius,
+              cardSize: cardSize,
+              isOpen: isOpen,
+              emoji: card.emoji,
             ),
           );
         },
@@ -362,242 +326,149 @@ class _MemoryGrid extends StatelessWidget {
   }
 }
 
-class _ScoreBoard extends StatelessWidget {
-  const _ScoreBoard({
-    required this.score,
-    required this.attempts,
-    required this.matchedCount,
-    required this.totalPairs,
-    required this.isComplete,
-    required this.onRestart,
+class _MemoryFlipTile extends StatelessWidget {
+  const _MemoryFlipTile({
+    required this.radius,
+    required this.cardSize,
+    required this.isOpen,
+    required this.emoji,
   });
 
-  final int score;
-  final int attempts;
-  final int matchedCount;
-  final int totalPairs;
-  final bool isComplete;
-  final VoidCallback onRestart;
+  final double radius;
+  final double cardSize;
+  final bool isOpen;
+  final String emoji;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxHeight < 360;
-        final ultraCompact = constraints.maxHeight < 260;
-        final verticalPadding = ultraCompact
-            ? 6.0
-            : compact
-            ? 8.0
-            : 12.0;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: isOpen ? 1 : 0),
+      duration: const Duration(milliseconds: 360),
+      curve: Curves.easeInOutCubic,
+      builder: (context, value, child) {
+        final angle = value * pi;
+        final showFront = angle >= pi / 2;
+        final transform = Matrix4.identity()
+          ..setEntry(3, 2, 0.0012)
+          ..rotateY(angle);
 
-        return Container(
-          padding: EdgeInsets.fromLTRB(
-            ultraCompact
-                ? 10
-                : compact
-                ? 12
-                : 16,
-            ultraCompact
-                ? 10
-                : compact
-                ? 12
-                : 18,
-            ultraCompact
-                ? 10
-                : compact
-                ? 12
-                : 16,
-            ultraCompact
-                ? 10
-                : compact
-                ? 12
-                : 16,
-          ),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFF7FE), Color(0xFFEFD8FF)],
-            ),
-            borderRadius: BorderRadius.circular(compact ? 22 : 28),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x332A5C7A),
-                blurRadius: 18,
-                offset: Offset(0, 10),
-              ),
-            ],
-          ),
-          child: SingleChildScrollView(
-            physics: const ClampingScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Skor Board',
-                  style: AppTextStyles.pageTitle.copyWith(
-                    fontSize: ultraCompact
-                        ? 16
-                        : compact
-                        ? 20
-                        : 24,
-                    color: const Color(0xFF8E45C5),
+        return Transform(
+          alignment: Alignment.center,
+          transform: transform,
+          child: showFront
+              ? Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()..rotateY(pi),
+                  child: _MemoryCardFace(
+                    radius: radius,
+                    cardSize: cardSize,
+                    isFront: true,
+                    emoji: emoji,
                   ),
+                )
+              : _MemoryCardFace(
+                  radius: radius,
+                  cardSize: cardSize,
+                  isFront: false,
                 ),
-                SizedBox(height: verticalPadding),
-                _BoardStat(
-                  label: 'Skor',
-                  value: '$score',
-                  compact: compact,
-                  ultraCompact: ultraCompact,
-                ),
-                SizedBox(height: verticalPadding),
-                _BoardStat(
-                  label: 'E\u015fle\u015fen',
-                  value: '$matchedCount/$totalPairs',
-                  compact: compact,
-                  ultraCompact: ultraCompact,
-                ),
-                SizedBox(height: verticalPadding),
-                _BoardStat(
-                  label: 'Deneme',
-                  value: '$attempts',
-                  compact: compact,
-                  ultraCompact: ultraCompact,
-                ),
-                SizedBox(height: verticalPadding),
-                Text(
-                  isComplete ? 'Hepsi tamam!' : 'Kartlari eslestir.',
-                  style: AppTextStyles.body(
-                    size: ultraCompact
-                        ? 10
-                        : compact
-                        ? 12
-                        : 14,
-                    weight: FontWeight.w700,
-                    color: const Color(0xFF5A3B75),
-                  ),
-                ),
-                SizedBox(height: verticalPadding),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: onRestart,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFB765E8),
-                      padding: EdgeInsets.symmetric(
-                        vertical: ultraCompact
-                            ? 7
-                            : compact
-                            ? 9
-                            : 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          ultraCompact
-                              ? 12
-                              : compact
-                              ? 14
-                              : 18,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      'Yeniden Oyna',
-                      style: AppTextStyles.body(
-                        size: ultraCompact
-                            ? 10
-                            : compact
-                            ? 12
-                            : 14,
-                        weight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         );
       },
     );
   }
 }
 
-class _BoardStat extends StatelessWidget {
-  const _BoardStat({
-    required this.label,
-    required this.value,
-    required this.compact,
-    required this.ultraCompact,
+class _MemoryCardFace extends StatelessWidget {
+  const _MemoryCardFace({
+    required this.radius,
+    required this.cardSize,
+    required this.isFront,
+    this.emoji,
   });
 
-  final String label;
-  final String value;
-  final bool compact;
-  final bool ultraCompact;
+  final double radius;
+  final double cardSize;
+  final bool isFront;
+  final String? emoji;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: ultraCompact
-            ? 8
-            : compact
-            ? 10
-            : 14,
-        vertical: ultraCompact
-            ? 6
-            : compact
-            ? 8
-            : 12,
-      ),
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.68),
-        borderRadius: BorderRadius.circular(
-          ultraCompact
-              ? 12
-              : compact
-              ? 14
-              : 18,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isFront
+              ? const [Color(0xFFE8F8FF), Color(0xFFCBEAF8)]
+              : const [Color(0xFFA3CDEE), Color(0xFF86BAE9)],
         ),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.7),
+          width: 2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x334B78A8),
+            blurRadius: 16,
+            offset: Offset(0, 10),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Text(
-            label,
-            style: AppTextStyles.body(
-              size: ultraCompact
-                  ? 9
-                  : compact
-                  ? 10
-                  : 12,
-              weight: FontWeight.w700,
-              color: const Color(0xFF8D6AA8),
+          if (isFront)
+            Positioned(
+              left: 10,
+              right: 10,
+              top: 10,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(radius - 8),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.32),
+                      Colors.white.withValues(alpha: 0.1),
+                    ],
+                  ),
+                ),
+                child: SizedBox(height: cardSize * 0.42),
+              ),
+            )
+          else
+            Positioned.fill(
+              child: Padding(
+                padding: EdgeInsets.all(cardSize * 0.18),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(radius - 6),
+                    color: Colors.white.withValues(alpha: 0.16),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.24),
+                      width: 2,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '?',
+                      style: TextStyle(
+                        fontSize: cardSize * 0.34,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white.withValues(alpha: 0.88),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
-          SizedBox(
-            height: ultraCompact
-                ? 0
-                : compact
-                ? 0
-                : 2,
-          ),
-          Text(
-            value,
-            style: AppTextStyles.pageTitle.copyWith(
-              fontSize: ultraCompact
-                  ? 15
-                  : compact
-                  ? 18
-                  : 22,
-              color: const Color(0xFF2A355A),
+          if (isFront)
+            Center(
+              child: Text(
+                emoji ?? '',
+                style: TextStyle(fontSize: cardSize * 0.42, height: 1),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -606,20 +477,87 @@ class _BoardStat extends StatelessWidget {
 
 class _GridMetrics {
   const _GridMetrics({
+    required this.spacing,
     required this.cardSize,
     required this.gridWidth,
     required this.gridHeight,
   });
 
+  final double spacing;
   final double cardSize;
   final double gridWidth;
   final double gridHeight;
 }
 
 class _MemoryCardModel {
-  _MemoryCardModel({required this.icon});
+  _MemoryCardModel({required this.emoji});
 
-  final IconData icon;
+  final String emoji;
   bool isVisible = false;
   bool isMatched = false;
+}
+
+class _MemoryStatusBoard extends StatelessWidget {
+  const _MemoryStatusBoard({required this.elapsedSeconds, required this.score});
+
+  final int elapsedSeconds;
+  final int score;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _StatusPill(title: 'Saniye', value: _formatElapsed(elapsedSeconds)),
+        const SizedBox(height: 8),
+        _StatusPill(title: 'Skor', value: score.toString()),
+      ],
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.title, required this.value});
+
+  final String title;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 92,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x223A5D8B),
+            blurRadius: 12,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            title,
+            style: AppTextStyles.body(
+              size: 11,
+              weight: FontWeight.w700,
+            ).copyWith(color: const Color(0xFF7A8796)),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: AppTextStyles.pageTitle.copyWith(
+              fontSize: 17,
+              color: AppColors.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

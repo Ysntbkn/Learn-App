@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="255" height="560" version="1.1" viewBox="200 180 255 560">
+  <g id="animasyon_pota">
+    <g>
+      <path d="M211.26,257.63s13.69,41.96,15.9,56.69l23.19-28.34,23.04,28.34s11.93-52.42,15.31-56.69" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      <polyline points="220.02 285.98 227.17 257.63 235.12 287.82 241.89 257.63 250.36 285.98 256.91 257.63 265.15 285.98 271.63 257.63 280.62 284.25" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      <polyline points="224.16 300.81 235.12 287.82 257.28 312.63 279.73 287.82" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      <polyline points="220.47 284.21 242.92 314.32 265.15 285.98 277.66 296.24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+    </g>
+    <rect x="244.17" y="204.78" width="12.37" height="93.34" rx="4.32" ry="4.32" transform="translate(501.81 1.09) rotate(90)" fill="#db191a" stroke="#1d1d1b" stroke-miterlimit="10" stroke-width="3"/>
+  </g>
+</svg>

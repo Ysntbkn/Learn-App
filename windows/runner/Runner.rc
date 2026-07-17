@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "mini_kasif" "\0"
+            VALUE "FileDescription", "Dokikids" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "mini_kasif" "\0"
+            VALUE "InternalName", "Dokikids" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "mini_kasif.exe" "\0"
-            VALUE "ProductName", "mini_kasif" "\0"
+            VALUE "OriginalFilename", "Dokikids.exe" "\0"
+            VALUE "ProductName", "Dokikids" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

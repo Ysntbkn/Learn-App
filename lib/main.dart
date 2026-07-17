@@ -1,10 +1,17 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:mini_kasif/core/navigation/app_route_observer.dart';
 import 'package:mini_kasif/core/services/audio_settings_service.dart';
 import 'package:mini_kasif/core/services/language_service.dart';
+import 'package:mini_kasif/core/services/premium_service.dart';
+import 'package:mini_kasif/core/system_ui/app_display_mode.dart';
 import 'package:mini_kasif/core/theme/app_theme.dart';
+import 'package:mini_kasif/features/games/missing_letter_screen.dart';
 import 'package:mini_kasif/features/home/home_screen.dart';
+import 'package:mini_kasif/shared/widgets/landscape_stage.dart';
 import 'package:provider/provider.dart';
 
 Future<void> main() async {
@@ -12,14 +19,22 @@ Future<void> main() async {
 
   final audioSettingsService = AudioSettingsService();
   final languageService = LanguageService();
+  final premiumService = PremiumService();
 
-  await Future.wait([audioSettingsService.load(), languageService.load()]);
-
-  await SystemChrome.setPreferredOrientations(const [
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
+  final loadServices = Future.wait([
+    audioSettingsService.load(),
+    languageService.load(),
+    premiumService.load(),
   ]);
-  await _enableGameFullscreen();
+
+  if (kIsWeb) {
+    unawaited(loadServices);
+  } else {
+    await loadServices;
+  }
+
+  await lockAppToLandscape(waitForFrame: false);
+  appRouteObserver.onRouteChanged = applyImmersiveUi;
 
   runApp(
     MultiProvider(
@@ -28,14 +43,11 @@ Future<void> main() async {
           value: audioSettingsService,
         ),
         ChangeNotifierProvider<LanguageService>.value(value: languageService),
+        ChangeNotifierProvider<PremiumService>.value(value: premiumService),
       ],
       child: const MiniKasifApp(),
     ),
   );
-}
-
-Future<void> _enableGameFullscreen() async {
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 }
 
 class MiniKasifApp extends StatefulWidget {
@@ -62,18 +74,21 @@ class _MiniKasifAppState extends State<MiniKasifApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _enableGameFullscreen();
+      applyImmersiveUi();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final language = context.watch<LanguageService>();
+    final initialScreen = Uri.base.queryParameters['screen'];
 
     return MaterialApp(
-      title: 'Mini Kaşif',
+      title: 'Mini Kasif',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      builder: (context, child) =>
+          LandscapeStage(child: child ?? const SizedBox.shrink()),
       locale: language.locale,
       supportedLocales: LanguageService.supportedLocales,
       localizationsDelegates: const [
@@ -81,7 +96,10 @@ class _MiniKasifAppState extends State<MiniKasifApp>
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const HomeScreen(),
+      navigatorObservers: [appRouteObserver],
+      home: initialScreen == 'missing-letter'
+          ? const MissingLetterScreen()
+          : const HomeScreen(),
     );
   }
 }

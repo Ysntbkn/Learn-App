@@ -4,21 +4,21 @@ import 'package:mini_kasif/core/constants/app_colors.dart';
 
 class AppTextStyles {
   static TextStyle get heroTitle => GoogleFonts.baloo2(
-    fontSize: 48,
+    fontSize: 44,
     fontWeight: FontWeight.w800,
     color: AppColors.ink,
     height: 1.02,
   );
 
   static TextStyle get pageTitle => GoogleFonts.baloo2(
-    fontSize: 34,
+    fontSize: 30,
     fontWeight: FontWeight.w800,
     color: AppColors.ink,
     height: 1.04,
   );
 
   static TextStyle get sectionTitle => GoogleFonts.baloo2(
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: FontWeight.w800,
     color: AppColors.ink,
     height: 1.05,
